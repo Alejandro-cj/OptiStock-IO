@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OptiStock | Dashboard Avanzado de Gestión de Inventario (Investigación de Operaciones)</title>
+  <meta name="description" content="Dashboard premium de optimización de inventario utilizando modelos de investigación de operaciones (EOQ, POQ, EPQ, Faltantes y Descuentos) con gráficos dinámicos de diente de sierra en tiempo real.">
+  
+  <!-- Modern Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Main Application Wrapper -->
+  <div class="app-container">
+    
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo">
+          <!-- Premium Box & Analytics Combined SVG icon -->
+          <svg viewBox="0 0 24 24">
+            <path d="M19.5 9.5c.3 0 .5-.2.5-.5v-4c0-.6-.4-1-1-1h-4c-.3 0-.5.2-.5.5s.2.5.5.5h2.8L13 9.3 10.7 7c-.4-.4-1-.4-1.4 0L3.3 13c-.4.4-.4 1 0 1.4s1 .4 1.4 0L10 9.1l2.3 2.3c.4.4 1 .4 1.4 0l5.8-5.8V8.5c0 .3.2.5.5.5z"/>
+            <path d="M3 21h18c.6 0 1-.4 1-1V10c0-.6-.4-1-1-1h-6.5l-2.8-2.8c-.2-.2-.5-.2-.7 0L7.5 9H3c-.6 0-1 .4-1 1v10c0 .6.4 1 1 1zm8.5-2H5v-7h6.5v7zm7 0h-5.5v-7h5.5v7z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>OptiStock IO</h1>
+          <p>Investigación de Operaciones Aplicada al Inventario</p>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <!-- Theme Toggle button -->
+        <button id="theme-toggle" class="btn-icon" title="Cambiar Tema" aria-label="Cambiar Tema">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41s-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.01c.39-.39.39-1.03 0-1.41s-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/>
+          </svg>
+        </button>
+        <!-- Add Product Action -->
+        <button id="btn-add-product" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+          </svg>
+          Nuevo Producto
+        </button>
+      </div>
+    </header>
+
+    <!-- Dashboard KPI Summary Cards -->
+    <section class="kpis-grid" aria-label="Resumen de Indicadores Clave">
+      <!-- Total SKUs -->
+      <div class="kpi-card blue">
+        <div>
+          <div class="kpi-header">
+            <span>CATÁLOGO DE PRODUCTOS</span>
+            <div class="kpi-icon">
+              <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/></svg>
+            </div>
+          </div>
+          <div class="kpi-value" id="kpi-total-skus">0</div>
+        </div>
+        <div class="kpi-footer">Modelos de optimización activos</div>
+      </div>
+
+      <!-- Active Warnings -->
+      <div class="kpi-card danger">
+        <div>
+          <div class="kpi-header">
+            <span>ALERTAS DE REORDEN (ROP)</span>
+            <div class="kpi-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+            </div>
+          </div>
+          <div class="kpi-value" id="kpi-alerts">0</div>
+        </div>
+        <div class="kpi-footer down">Stock igual o inferior al ROP</div>
+      </div>
+
+      <!-- Optimal Investment Value -->
+      <div class="kpi-card purple">
+        <div>
+          <div class="kpi-header">
+            <span>VALOR DEL LOTE ÓPTIMO (Σ Q*)</span>
+            <div class="kpi-icon">
+              <svg viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+            </div>
+          </div>
+          <div class="kpi-value" id="kpi-investment">$0</div>
+        </div>
+        <div class="kpi-footer">Inversión teórica estimada de reabastecimiento</div>
+      </div>
+    </section>
+
+    <!-- Main Content Area: Catalog Section -->
+    <main class="main-content">
+      <div class="catalog-card">
+        
+        <div class="catalog-header">
+          <div class="catalog-title">
+            <h2>Catálogo de Productos de Inventario</h2>
+            <p>Monitoreo de niveles óptimos y reorden inteligente en base a investigación de operaciones.</p>
+          </div>
+        </div>
+
+        <!-- Filters Section -->
+        <div class="filters-bar">
+          <div class="search-wrapper">
+            <!-- Glass/Search icon -->
+            <svg viewBox="0 0 24 24">
+              <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+            </svg>
+            <input type="text" id="search-input" class="search-input" placeholder="Buscar por nombre de producto o SKU...">
+          </div>
+
+          <select id="filter-model" class="filter-select" aria-label="Filtrar por modelo de inventario">
+            <option value="all">Todos los Modelos</option>
+            <option value="eoq_basic">EOQ Básico</option>
+            <option value="eoq_discount">EOQ con Descuento</option>
+            <option value="eoq_shortages">EOQ con Faltantes</option>
+            <option value="epq_production">POQ / EPQ (Producción)</option>
+          </select>
+
+          <select id="filter-status" class="filter-select" aria-label="Filtrar por estado de stock">
+            <option value="all">Todos los Estados</option>
+            <option value="alert">¡Hacer Pedido! (Bajo ROP)</option>
+            <option value="ok">Stock Adecuado</option>
+          </select>
+        </div>
+
+        <!-- Inventory Catalog Table -->
+        <div class="table-responsive">
+          <table class="inventory-table" id="inventory-table">
+            <thead>
+              <tr>
+                <th style="width: 25%;">Producto / SKU</th>
+                <th style="width: 18%;">Stock Actual</th>
+                <th style="width: 17%;">Modelo Activo</th>
+                <th style="width: 12%;">Q* (Óptimo)</th>
+                <th style="width: 12%;">Punto Reorden (ROP)</th>
+                <th style="width: 13%;">Estado</th>
+                <th style="width: 13%; text-align: right;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-table-body">
+              <!-- Rendered dynamically by JavaScript -->
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>OptiStock IO v1.2.0 • SPA de Modelado de Inventarios Finitos e Infinitos</p>
+      <p style="margin-top: 0.25rem; font-size: 0.75rem; color: rgba(255,255,255,0.25);">Diseñado con HTML5, Vanilla CSS3 y JavaScript Puro para Investigación de Operaciones.</p>
+    </footer>
+
+  </div>
+
+  <!-- Sliding Drawer (Panel Lateral) to Add / Edit products -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="drawer" class="drawer" aria-labelledby="drawer-title" aria-modal="true" role="dialog">
+    <div class="drawer-header">
+      <h3 id="drawer-title" class="drawer-title">Añadir Producto</h3>
+      <button id="btn-close-drawer" class="drawer-close" aria-label="Cerrar Panel">
+        <!-- Close 'x' icon -->
+        <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg>
+      </button>
+    </div>
+
+    <form id="product-form" class="drawer-content">
+      <!-- Section 1: Product Basics -->
+      <div class="form-group">
+        <label for="prod-name" class="form-label">Nombre del Producto *</label>
+        <input type="text" id="prod-name" class="form-control" placeholder="Ej. Rodamientos Helicoidales 20mm" required>
+      </div>
+
+      <div class="form-group-row">
+        <div class="form-group">
+          <label for="prod-sku" class="form-label">SKU / Código</label>
+          <input type="text" id="prod-sku" class="form-control" placeholder="Ej. SKU-1209">
+        </div>
+        <div class="form-group">
+          <label for="prod-unit" class="form-label">Unidad de Medida *</label>
+          <input type="text" id="prod-unit" class="form-control" placeholder="Ej. unidades, kg, litros" default="unidades" required>
+        </div>
+      </div>
+
+      <div class="form-group-row">
+        <div class="form-group">
+          <label for="prod-qty" class="form-label">Stock Actual *</label>
+          <input type="number" step="0.1" id="prod-qty" class="form-control" placeholder="Cantidad física en almacén" required>
+        </div>
+        <div class="form-group">
+          <label for="model-type" class="form-label">Modelo de Inventario *</label>
+          <select id="model-type" class="form-control" required>
+            <option value="eoq_basic">Modelo EOQ Básico</option>
+            <option value="eoq_discount">EOQ con Descuento por Cantidad</option>
+            <option value="eoq_shortages">EOQ con Faltantes Planeados</option>
+            <option value="epq_production">POQ / EPQ (Producción)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Section 2: Mathematical Operations Inputs -->
+      <div class="dynamic-params">
+        <h4 class="section-subtitle">Parámetros Matemáticos del Modelo</h4>
+        
+        <!-- Common Inputs D, S, L, Days -->
+        <div class="form-group-row">
+          <div class="form-group">
+            <label for="demand" class="form-label">Demanda Anual (D) *</label>
+            <input type="number" id="demand" class="form-control" min="1" placeholder="Unidades requeridas al año" required>
+          </div>
+          <div class="form-group">
+            <label for="setup-cost" class="form-label">Costo de Pedido (S) *</label>
+            <input type="number" step="0.01" id="setup-cost" class="form-control" min="0.01" placeholder="Costo por pedir/lanzamiento ($)" required>
+          </div>
+        </div>
+
+        <div class="form-group-row">
+          <div class="form-group">
+            <label for="lead-time" class="form-label">Lead Time (L) en Días *</label>
+            <input type="number" id="lead-time" class="form-control" min="0" placeholder="Tiempo de entrega en días" required>
+          </div>
+          <div class="form-group">
+            <label for="working-days" class="form-label">Días Hábiles al Año *</label>
+            <input type="number" id="working-days" class="form-control" min="1" value="250" placeholder="Ej. 250, 300 o 365" required>
+          </div>
+        </div>
+
+        <!-- Standard holding cost input (EOQ Basic, EOQ Shortage, EPQ) -->
+        <div class="form-group" id="row-holding-cost">
+          <label for="holding-cost" class="form-label">Costo de Mantener (H) ($/u/año) *</label>
+          <input type="number" step="0.01" id="holding-cost" class="form-control" placeholder="Costo de almacenamiento anual por unidad">
+        </div>
+
+        <!-- EOQ Discount Model specifics: i% vs Fixed H dropdown -->
+        <div class="form-group-row">
+          <div class="form-group" id="row-holding-type" style="display: none;">
+            <label for="holding-cost-type" class="form-label">Tipo de Holding Cost</label>
+            <select id="holding-cost-type" class="form-control">
+              <option value="fixed">Costo de Mantener Fijo (H)</option>
+              <option value="percent">Porcentaje de Precio Unitario (i %)</option>
+            </select>
+          </div>
+          <div class="form-group" id="row-holding-rate" style="display: none;">
+            <label for="holding-cost-rate" class="form-label">Tasa Anual (i %) *</label>
+            <input type="number" step="0.1" id="holding-cost-rate" class="form-control" placeholder="Ej. 20 para 20%">
+          </div>
+        </div>
+
+        <!-- Shortages model specifics -->
+        <div class="form-group" id="row-shortage-cost" style="display: none;">
+          <label for="shortage-cost" class="form-label">Costo de Escasez / Faltante (Cf) ($/u/año) *</label>
+          <input type="number" step="0.01" id="shortage-cost" class="form-control" placeholder="Penalización anual por unidad agotada">
+        </div>
+
+        <!-- EPQ Production model specifics -->
+        <div class="form-group" id="row-production-rate" style="display: none;">
+          <label for="production-rate" class="form-label">Tasa de Producción Diaria (p) *</label>
+          <input type="number" step="0.1" id="production-rate" class="form-control" placeholder="Unidades fabricadas por día laboral">
+        </div>
+
+        <!-- EOQ Discounts Table Manager -->
+        <div class="form-group" id="container-discount-manager" style="display: none;">
+          <div class="discount-manager">
+            <div class="discount-header">
+              <span class="form-label" style="margin-bottom:0;">Tramos de Descuento por Volumen</span>
+              <button type="button" id="btn-add-discount-range" class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.75rem;">
+                + Añadir Tramo
+              </button>
+            </div>
+            <div id="discount-ranges-list">
+              <!-- Dynamically populated discount ranges inputs rows -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Validation warnings inside drawer -->
+        <div id="drawer-error-msg" class="form-help" style="color:var(--color-danger); display:none; font-weight:bold; margin-top: 1rem;"></div>
+
+      </div>
+
+      <!-- Realtime preview inside drawer -->
+      <div class="live-preview-card">
+        <div class="live-preview-title">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+          Vista Previa de Optimización
+        </div>
+        <div class="live-preview-grid">
+          <div class="live-preview-item">
+            <span class="live-preview-label">Lote Óptimo sugerido (Q*)</span>
+            <span class="live-preview-val" id="preview-q">---</span>
+          </div>
+          <div class="live-preview-item">
+            <span class="live-preview-label">Punto de Reorden (ROP)</span>
+            <span class="live-preview-val" id="preview-rop">---</span>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <div class="drawer-footer">
+      <button type="submit" form="product-form" class="btn btn-primary" style="flex:1;">Guardar Producto</button>
+      <button type="button" id="btn-cancel-drawer" class="btn btn-secondary" style="flex:1;">Cancelar</button>
+    </div>
+  </aside>
+
+  <!-- Modal Backdrop & Window for Advanced Analysis -->
+  <div id="modal-overlay" class="modal-overlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-prod-name">
+      <div class="modal-header">
+        <div class="modal-title-wrapper">
+          <h3 id="modal-prod-name" class="modal-title">Nombre del Producto</h3>
+          <span id="modal-prod-sku" class="modal-subtitle">SKU: SKU-XXXX | Modelo de Inventario Activo</span>
+        </div>
+        <button id="btn-close-modal" class="drawer-close" aria-label="Cerrar Ventana">
+          <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        
+        <!-- Left Side: Interactive Sawtooth Graph -->
+        <div class="visual-panel">
+          <h4 class="section-subtitle" style="margin-bottom:0.25rem;">Ciclo de Inventario (Curva Diente de Sierra)</h4>
+          <div class="canvas-container">
+            <canvas id="sawtooth-canvas"></canvas>
+            <div class="canvas-legend">
+              <div class="legend-item"><span class="legend-color" style="background-color: var(--primary);"></span> Nivel de Inventario</div>
+              <div class="legend-item"><span class="legend-color" style="background-color: var(--color-danger); border:1px dashed currentColor;"></span> Punto de Reorden (ROP)</div>
+              <div class="legend-item"><span class="legend-color" style="background-color: var(--color-success);"></span> Stock Actual</div>
+            </div>
+            <p class="canvas-label">Simulación del comportamiento de stock en 2 ciclos completos de reabastecimiento</p>
+          </div>
+        </div>
+
+        <!-- Right Side: Step-by-Step Mathematical Explanation -->
+        <div class="math-panel">
+          <h4 class="section-subtitle">Análisis del Algoritmo Matemático</h4>
+          
+          <div class="metric-details-grid">
+            <div class="metric-detail-box">
+              <span class="metric-detail-label">Demanda Anual</span>
+              <span class="metric-detail-val" id="val-demand">0</span>
+              <span class="metric-detail-unit">unidades</span>
+            </div>
+            <div class="metric-detail-box">
+              <span class="metric-detail-label">Costo por Pedido</span>
+              <span class="metric-detail-val" id="val-setup">$0.00</span>
+              <span class="metric-detail-unit">costo de orden (S)</span>
+            </div>
+            <div class="metric-detail-box">
+              <span class="metric-detail-label">Lead Time</span>
+              <span class="metric-detail-val" id="val-leadtime">0 días</span>
+              <span class="metric-detail-unit">de entrega (L)</span>
+            </div>
+            <div class="metric-detail-box">
+              <span class="metric-detail-label">Lote Óptimo (Q*)</span>
+              <span class="metric-detail-val" id="val-q" style="color:var(--primary)">0.00</span>
+              <span class="metric-detail-unit">orden recomendada</span>
+            </div>
+            <div class="metric-detail-box" style="grid-column: span 2;">
+              <span class="metric-detail-label">Punto de Reorden (ROP)</span>
+              <span class="metric-detail-val" id="val-rop" style="color:var(--accent)">0.00</span>
+              <span class="metric-detail-unit">pedir cuando el inventario llegue a este valor</span>
+            </div>
+          </div>
+
+          <div class="math-formulas" id="formula-details-breakdown">
+            <!-- Math explanation generated by JS depending on model -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Wrapper -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- JS Controller Core -->
+  <script src="app.js"></script>
+</body>
+</html>
